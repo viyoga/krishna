@@ -73,18 +73,14 @@ function setOpen(o){
 $("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
-/* double-press any of the four corners */
-let cornerTap=0;
-function inCorner(x,y){
- const t=84,w=innerWidth,h=innerHeight;
- return (x<t||x>w-t)&&(y<t||y>h-t);
-}
+/* triple-tap anywhere */
+let taps=[];
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
- if(!inCorner(e.clientX,e.clientY))return;
  const now=Date.now();
- if(now-cornerTap<400){cornerTap=0;setOpen(true)}
- else cornerTap=now;
+ taps=taps.filter(t=>now-t<600);
+ taps.push(now);
+ if(taps.length>=3){taps=[];setOpen(true)}
 },{passive:true});
 
 /* swipe down on the header to dismiss */
