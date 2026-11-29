@@ -2,7 +2,7 @@ const DEFAULT_BG="bg.jpg";
 const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
 const DEF_LINKS=[
  {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v",img:"icons/viyoga.svg"},
- {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm",img:"icons/fmhy.png"},
+ {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm",img:"icons/fmhy.svg"},
  {n:"Twitter",u:"https://twitter.com",c:COLORS[2],i:"x",img:"icons/x.svg"},
  {n:"GitHub",u:"https://github.com",c:COLORS[3],i:"gh",img:"icons/github.svg"}
 ];
@@ -45,10 +45,11 @@ function iconHTML(l){
 }
 $("#sf").addEventListener("submit",e=>{
  e.preventDefault();const v=$("#q").value.trim();if(!v)return;
+ if(v.toLowerCase()==="/edit"){open(true);$("#q").value="";return;}
  location.href=(!/\s/.test(v)&&/\.[a-z]{2,}/i.test(v))?url(v):"https://www.google.com/search?q="+encodeURIComponent(v);
 });
 const open=o=>document.body.classList.toggle("open",o);
-$("#edit").onclick=()=>open(true);$("#scrim").onclick=()=>open(false);$("#close").onclick=()=>open(false);
+$("#scrim").onclick=()=>open(false);$("#close").onclick=()=>open(false);
 $("#b-def").onclick=()=>{st.bg="default";save();render()};
 $("#b-blk").onclick=()=>{st.bg="black";save();render()};
 $("#file").onchange=e=>{
