@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>Startpage</title>
 <link rel="preload" href="fonts/IosevkaNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IosevkaNerdFontMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,7 +29,8 @@
 
   <div class="body">
     <h3>Background</h3>
-    <button class="btn" id="pick" type="button">Choose image</button>
+    <div class="walls" id="walls"></div>
+    <button class="btn" id="pick" type="button">Add image</button>
     <p class="hint" id="bgnote" aria-live="polite"></p>
     <input id="file" type="file" accept="image/*" hidden>
 

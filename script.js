@@ -1,4 +1,5 @@
-const DEFAULT_BG="bg.jpg";
+const WALLS=["walls/1.jpg","walls/2.jpg","walls/3.jpg","walls/4.jpg","walls/5.jpg"];
+const THUMBS=["walls/t1.jpg","walls/t2.jpg","walls/t3.jpg","walls/t4.jpg","walls/t5.jpg"];
 const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
 const DEF_LINKS=[
  {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v",img:"icons/viyoga.svg"},
@@ -14,21 +15,41 @@ const url=v=>{v=v.trim();return /^https?:\/\//i.test(v)?v:"https://"+v};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const favicon=u=>{try{const h=new URL(u).hostname;return h?"https://icons.duckduckgo.com/ip3/"+h+".ico":""}catch(e){return ""}};
 
-let st={bg:"default",links:clone(DEF_LINKS),img:null};
-try{const r=localStorage.getItem("sp_state");if(r)Object.assign(st,JSON.parse(r));
- const im=localStorage.getItem("sp_img");if(im)st.img=im}catch(e){}
-if(st.bg!=="custom"||!st.img)st.bg="default";
+let st={links:clone(DEF_LINKS),custom:[]};
+let cur=null,legacy=null;
+try{const r=localStorage.getItem("sp_state");if(r){const o=JSON.parse(r);if(Array.isArray(o.links))st.links=o.links}}catch(e){}
+try{legacy=localStorage.getItem("sp_img")}catch(e){}
+try{const r=localStorage.getItem("sp_imgs");if(r){const a=JSON.parse(r);if(Array.isArray(a))st.custom=a.filter(x=>typeof x==="string"&&x)}}catch(e){}
+if(legacy&&!st.custom.includes(legacy)){st.custom.push(legacy);saveImgs()}
+try{localStorage.removeItem("sp_img")}catch(e){}
 st.links=(st.links||[]).map(l=>{
  const d=DEF_LINKS.find(x=>x.n===l.n)||DEF_LINKS.find(x=>x.u===l.u);
  return d?{...l,i:l.i||d.i,img:l.img||d.img}:l;
 });
 
 function save(){
- try{localStorage.setItem("sp_state",JSON.stringify({bg:st.bg,links:st.links}))}catch(e){}
- try{st.img?localStorage.setItem("sp_img",st.img):localStorage.removeItem("sp_img")}
- catch(e){note("This image is too big to keep after you close the tab. Try a smaller one.")}
+ try{localStorage.setItem("sp_state",JSON.stringify({links:st.links}))}catch(e){}
+}
+function saveImgs(){
+ try{localStorage.setItem("sp_imgs",JSON.stringify(st.custom));return true}
+ catch(e){return false}
 }
 function note(t){$("#bgnote").textContent=t}
+function pickWall(){
+ const p=WALLS.concat(st.custom);
+ return p[Math.floor(Math.random()*p.length)]||WALLS[0];
+}
+function setBg(){$("#bg").style.backgroundImage='url("'+cur+'")'}
+function markWalls(){$("#walls").querySelectorAll(".wall").forEach(b=>b.classList.toggle("on",b.dataset.src===cur))}
+function wallHTML(src,thumb,on,idx){
+ const img='<img src="'+esc(thumb)+'" alt="" loading="lazy">';
+ const b='<button type="button" class="wall'+(on?' on':'')+'" data-src="'+esc(src)+'" aria-label="Use this wallpaper">'+img+'</button>';
+ return idx==null?b:'<div class="wallwrap">'+b+'<button type="button" class="wallx" data-i="'+idx+'" aria-label="Remove image">×</button></div>';
+}
+function renderWalls(){
+ $("#walls").innerHTML=WALLS.map((w,k)=>wallHTML(w,THUMBS[k],cur===w)).join("")
+  +st.custom.map((src,k)=>wallHTML(src,src,cur===src,k)).join("");
+}
 
 function iconHTML(l){
  const ch=esc((l.n||"?").charAt(0).toUpperCase());
@@ -38,9 +59,9 @@ function iconHTML(l){
 }
 
 function render(){
- const img=st.bg==="custom"?st.img:DEFAULT_BG;
- $("#bg").style.backgroundImage='url("'+img+'")';
- $("#pick").textContent=st.img?"Change image":"Choose image";
+ if(!cur)cur=pickWall();
+ setBg();
+ $("#pick").textContent="Add image";
  $("#tiles").innerHTML=st.links.map((l,k)=>'<a href="'+esc(l.u)+'" style="--c:'+COLORS[k%COLORS.length]+'" aria-label="'+esc(l.n)+'">'+iconHTML(l)+'</a>').join("");
  $("#list").innerHTML=st.links.length?st.links.map((l,k)=>
   '<div class="item" style="--c:'+COLORS[k%COLORS.length]+'"><span class="mini">'+iconHTML(l)+'</span><span class="txt"><b>'+esc(l.n)+'</b><small>'+esc(host(l.u))+'</small></span><button class="icon" data-k="'+k+'" aria-label="Remove '+esc(l.n)+'">'+TRASH+'</button></div>').join("")
@@ -92,6 +113,18 @@ hd.addEventListener("touchend",()=>{if(y0===null)return;y0=null;sheet.style.tran
 
 /* background */
 $("#pick").onclick=()=>$("#file").click();
+$("#walls").onclick=e=>{
+ const x=e.target.closest(".wallx");
+ if(x){
+  const i=+x.dataset.i,gone=st.custom[i];if(!gone)return;
+  st.custom.splice(i,1);
+  if(!saveImgs()){st.custom.splice(i,0,gone);note("Couldn’t update images.");return}
+  if(cur===gone)cur=pickWall();
+  renderWalls();setBg();return;
+ }
+ const b=e.target.closest(".wall");if(!b)return;
+ cur=b.dataset.src;setBg();markWalls();
+};
 $("#file").onchange=e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  const rd=new FileReader();
@@ -102,7 +135,10 @@ $("#file").onchange=e=>{
    const s=Math.min(1,1400/Math.max(im.width,im.height));
    const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-   st.img=c.toDataURL("image/jpeg",.82);st.bg="custom";note("Saved.");save();render();
+   const data=c.toDataURL("image/jpeg",.82);
+   st.custom.push(data);
+   if(!saveImgs()){st.custom.pop();note("Not enough space to save that image.");return}
+   cur=data;renderWalls();render();note("Saved.");
   };im.src=rd.result};
  rd.readAsDataURL(f);
 };
@@ -132,4 +168,6 @@ $("#af").onsubmit=e=>{
 };
 document.querySelectorAll("#an,#au").forEach(i=>i.addEventListener("focus",()=>setTimeout(()=>i.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 
+cur=pickWall();
+renderWalls();
 render();
