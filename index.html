@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe6d2">
+<title>Startpage</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="bg"></div>
+  <main>
+    <form id="sf"><span>&rarr;</span><input id="q" type="text" placeholder="search…" autocomplete="off" autocapitalize="off" enterkeyhint="search"></form>
+    <nav id="tiles"></nav>
+  </main>
+  <button id="edit" aria-label="Edit startpage"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h4M12 12h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg></button>
+</div>
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-label="Edit startpage">
+  <section>
+    <h2>Background</h2>
+    <div class="row">
+      <label class="btn" for="file">Choose image</label>
+      <button id="b-def">Default image</button>
+      <button id="b-blk">Black</button>
+    </div>
+    <input id="file" type="file" accept="image/*">
+    <p class="hint" id="bgnote"></p>
+  </section>
+  <section>
+    <h2>Shortcuts</h2>
+    <div id="list"></div>
+    <form class="add" id="af">
+      <input id="an" placeholder="Name" maxlength="24" required>
+      <input id="au" placeholder="Address, e.g. example.com" inputmode="url" autocapitalize="off" required>
+      <button type="submit">Add shortcut</button>
+    </form>
+  </section>
+  <section>
+    <div class="row"><button id="reset">Reset everything</button><button id="close">Done</button></div>
+  </section>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
