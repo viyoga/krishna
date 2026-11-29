@@ -1,8 +1,8 @@
 const DEFAULT_BG="bg.jpg";
 const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
 const DEF_LINKS=[
- {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v"},
- {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm"},
+ {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v",img:"icons/viyoga.svg"},
+ {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm",img:"icons/fmhy.png"},
  {n:"Twitter",u:"https://twitter.com",c:COLORS[2],i:"x"},
  {n:"GitHub",u:"https://github.com",c:COLORS[3],i:"gh"}
 ];
@@ -14,6 +14,13 @@ const $=s=>document.querySelector(s);
 let st={bg:"default",links:DEF_LINKS,img:null};
 try{const r=localStorage.getItem("sp_state");if(r)Object.assign(st,JSON.parse(r));
  const im=localStorage.getItem("sp_img");if(im)st.img=im}catch(e){}
+function migrate(){
+ st.links=(st.links||[]).map(l=>{
+  const d=DEF_LINKS.find(x=>x.n===l.n)||DEF_LINKS.find(x=>x.u===l.u);
+  return d?{...l,i:l.i||d.i,img:l.img||d.img}:l;
+ });
+}
+migrate();
 function save(){
  try{localStorage.setItem("sp_state",JSON.stringify({bg:st.bg,links:st.links}))}catch(e){}
  try{st.img?localStorage.setItem("sp_img",st.img):localStorage.removeItem("sp_img")}catch(e){$("#bgnote").textContent="Image is too large to keep after closing this tab."}
@@ -24,11 +31,19 @@ function render(){
  else bg.style.backgroundImage='url("'+(st.bg==="custom"?st.img:DEFAULT_BG)+'")';
  $("#b-def").classList.toggle("on",st.bg==="default");
  $("#b-blk").classList.toggle("on",st.bg==="black");
- $("#tiles").innerHTML=st.links.map(l=>'<a href="'+l.u+'" style="--c:'+l.c+'" aria-label="'+esc(l.n)+'">'+(ICONS[l.i]||(l.i==="v"?"v":l.i==="fm"?"fm":esc(l.n.charAt(0).toUpperCase())))+'</a>').join("");
+ $("#tiles").innerHTML=st.links.map(l=>'<a href="'+esc(l.u)+'" style="--c:'+l.c+'" aria-label="'+esc(l.n)+'">'+iconHTML(l)+'</a>').join("");
  $("#list").innerHTML=st.links.length?st.links.map((l,k)=>'<div class="item" style="--c:'+l.c+'"><i></i><b>'+esc(l.n)+'</b><button data-k="'+k+'" aria-label="Remove '+esc(l.n)+'">Remove</button></div>').join(""):'<p class="hint">No shortcuts yet. Add one below.</p>';
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function url(v){v=v.trim();return /^https?:\/\//i.test(v)?v:"https://"+v}
+function favicon(u){try{const h=new URL(u).hostname;return h?"https://icons.duckduckgo.com/ip3/"+h+".ico":""}catch(e){return ""}}
+function iconHTML(l){
+ const letter='<span class="ltr">'+esc((l.n||"?").charAt(0).toUpperCase())+'</span>';
+ if(ICONS[l.i])return ICONS[l.i];
+ const src=l.img||favicon(l.u);
+ if(!src)return letter;
+ return '<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">'+letter;
+}
 $("#sf").addEventListener("submit",e=>{
  e.preventDefault();const v=$("#q").value.trim();if(!v)return;
  location.href=(!/\s/.test(v)&&/\.[a-z]{2,}/i.test(v))?url(v):"https://www.google.com/search?q="+encodeURIComponent(v);
