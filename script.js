@@ -54,6 +54,15 @@ $("#sf").addEventListener("submit",e=>{
  location.href=(!/\s/.test(v)&&/\.[a-z]{2,}/i.test(v))?url(v):"https://www.google.com/search?q="+encodeURIComponent(v);
 });
 
+/* keep the sheet above overlay browser toolbars */
+function syncVV(){
+ const vv=window.visualViewport;if(!vv)return;
+ const b=Math.min(180,Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)));
+ document.documentElement.style.setProperty("--vvb",b+"px");
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",syncVV);visualViewport.addEventListener("scroll",syncVV)}
+syncVV();
+
 /* sheet open/close */
 const sheet=$("#sheet");
 let openedAt=0;
