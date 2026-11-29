@@ -1,7 +1,7 @@
 @font-face{font-family:"Iosevka NFM";src:url("fonts/IosevkaNerdFontMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Iosevka NFM";src:url("fonts/IosevkaNerdFontMono-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 
-:root{--bg:#000;--ink:#f4efe6;--muted:rgba(244,239,230,.62);--glass:rgba(48,46,50,.5);--sheet-glass:rgba(20,19,24,.58);--raised:#201f26;--line:rgba(255,255,255,.1);--danger:#ff8f86;--primary:#f4efe6;--on-primary:#16151a;--green:#4ade80;--font:"Iosevka NFM",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+:root{--bg:#000;--ink:#f4efe6;--muted:rgba(244,239,230,.62);--glass:rgba(48,46,50,.5);--tile-glass:rgba(48,46,50,.34);--sheet-glass:rgba(20,19,24,.44);--raised:#201f26;--line:rgba(255,255,255,.1);--danger:#ff8f86;--primary:#f4efe6;--on-primary:#16151a;--green:#4ade80;--font:"Iosevka NFM",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0!important}
 html{height:100%}
 body{margin:0;height:100vh;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);font-variant-ligatures:none;touch-action:manipulation}
@@ -20,7 +20,7 @@ main{position:absolute;inset:0;display:flex;flex-direction:column;justify-conten
 #sf input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;font-weight:600}
 ::placeholder{color:var(--muted)}
 #tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#tiles a{aspect-ratio:1;display:grid;place-items:center;border-top:3px solid var(--c);transform:translateZ(0);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);text-decoration:none;font-size:26px;font-weight:700}
+#tiles a{aspect-ratio:1;display:grid;place-items:center;border-top:3px solid var(--c);transform:translateZ(0);background:var(--tile-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);text-decoration:none;font-size:26px;font-weight:700}
 #tiles a:active{background:var(--line)}
 #tiles img{width:44%;height:44%;object-fit:contain;display:block}
 #tiles .ltr{display:none;font-size:26px;font-weight:700;line-height:1}
