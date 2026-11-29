@@ -42,7 +42,7 @@ body.open #sheet{transform:none;visibility:visible;transition:transform .3s cubi
 #hd{padding:10px 20px 16px;touch-action:none}
 .grip{display:block;width:36px;height:4px;margin:0 auto 10px;background:var(--line)}
 h2{margin:0;font-size:18px;font-weight:700;color:var(--ink)}
-.body{flex:1;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px calc(110px + env(safe-area-inset-bottom,0px))}
+.body{flex:1;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px calc(28px + env(safe-area-inset-bottom,0px))}
 h3{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 h3:first-child{margin-top:6px}
 .hint{margin:10px 0 0;font-size:13px;color:var(--muted);min-height:1em}
