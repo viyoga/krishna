@@ -3,8 +3,8 @@ const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
 const DEF_LINKS=[
  {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v",img:"icons/viyoga.svg"},
  {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm",img:"icons/fmhy.png"},
- {n:"Twitter",u:"https://twitter.com",c:COLORS[2],i:"x"},
- {n:"GitHub",u:"https://github.com",c:COLORS[3],i:"gh"}
+ {n:"Twitter",u:"https://twitter.com",c:COLORS[2],i:"x",img:"icons/x.svg"},
+ {n:"GitHub",u:"https://github.com",c:COLORS[3],i:"gh",img:"icons/github.svg"}
 ];
 const ICONS={
  x:'<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
@@ -39,9 +39,8 @@ function url(v){v=v.trim();return /^https?:\/\//i.test(v)?v:"https://"+v}
 function favicon(u){try{const h=new URL(u).hostname;return h?"https://icons.duckduckgo.com/ip3/"+h+".ico":""}catch(e){return ""}}
 function iconHTML(l){
  const letter='<span class="ltr">'+esc((l.n||"?").charAt(0).toUpperCase())+'</span>';
- if(ICONS[l.i])return ICONS[l.i];
- const src=l.img||favicon(l.u);
- if(!src)return letter;
+ const src=l.img||(ICONS[l.i]?"":favicon(l.u));
+ if(!src)return ICONS[l.i]||letter;
  return '<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">'+letter;
 }
 $("#sf").addEventListener("submit",e=>{
