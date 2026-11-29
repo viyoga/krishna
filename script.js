@@ -17,7 +17,7 @@ const favicon=u=>{try{const h=new URL(u).hostname;return h?"https://icons.duckdu
 let st={bg:"default",links:clone(DEF_LINKS),img:null};
 try{const r=localStorage.getItem("sp_state");if(r)Object.assign(st,JSON.parse(r));
  const im=localStorage.getItem("sp_img");if(im)st.img=im}catch(e){}
-if(st.bg==="custom"&&!st.img)st.bg="default";
+if(st.bg!=="custom"||!st.img)st.bg="default";
 st.links=(st.links||[]).map(l=>{
  const d=DEF_LINKS.find(x=>x.n===l.n)||DEF_LINKS.find(x=>x.u===l.u);
  return d?{...l,i:l.i||d.i,img:l.img||d.img}:l;
@@ -38,13 +38,9 @@ function iconHTML(l){
 }
 
 function render(){
- const img=st.bg==="custom"?st.img:st.bg==="default"?DEFAULT_BG:null;
- $("#bg").style.backgroundImage=img?'url("'+img+'")':"none";
- $("#t-def").style.backgroundImage='url("'+DEFAULT_BG+'")';
- const t=$("#t-img");
- if(st.img){t.style.backgroundImage='url("'+st.img+'")';t.innerHTML=""}
- else{t.style.backgroundImage="none"}
- [["#o-def","default"],["#o-img","custom"],["#o-blk","black"]].forEach(([s,m])=>$(s).setAttribute("aria-checked",st.bg===m));
+ const img=st.bg==="custom"?st.img:DEFAULT_BG;
+ $("#bg").style.backgroundImage='url("'+img+'")';
+ $("#pick").textContent=st.img?"Change image":"Choose image";
  $("#tiles").innerHTML=st.links.map(l=>'<a href="'+esc(l.u)+'" style="--c:'+l.c+'" aria-label="'+esc(l.n)+'">'+iconHTML(l)+'</a>').join("");
  $("#list").innerHTML=st.links.length?st.links.map((l,k)=>
   '<div class="item" style="--c:'+l.c+'"><span class="mini">'+iconHTML(l)+'</span><span class="txt"><b>'+esc(l.n)+'</b><small>'+esc(host(l.u))+'</small></span><button class="icon" data-k="'+k+'" aria-label="Remove '+esc(l.n)+'">'+TRASH+'</button></div>').join("")
@@ -60,11 +56,12 @@ $("#sf").addEventListener("submit",e=>{
 
 /* sheet open/close */
 const sheet=$("#sheet");
+let openedAt=0;
 function setOpen(o){
  document.body.classList.toggle("open",o);
- if(o)setTimeout(()=>$("#close").focus(),50);else hideToast();
+ if(o)openedAt=Date.now();else hideToast();
 }
-$("#scrim").onclick=$("#close").onclick=$("#done").onclick=()=>setOpen(false);
+$("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
 /* double-press the top-right corner */
@@ -85,12 +82,7 @@ hd.addEventListener("touchmove",e=>{if(y0===null)return;dy=Math.max(0,e.touches[
 hd.addEventListener("touchend",()=>{if(y0===null)return;y0=null;sheet.style.transition="";sheet.style.transform="";if(dy>90)setOpen(false)});
 
 /* background */
-$("#o-def").onclick=()=>{st.bg="default";note("");save();render()};
-$("#o-blk").onclick=()=>{st.bg="black";note("");save();render()};
-$("#o-img").onclick=()=>{
- if(st.img&&st.bg!=="custom"){st.bg="custom";save();render();note("Tap Your image again to change it.")}
- else $("#file").click();
-};
+$("#pick").onclick=()=>$("#file").click();
 $("#file").onchange=e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  const rd=new FileReader();
@@ -101,7 +93,7 @@ $("#file").onchange=e=>{
    const s=Math.min(1,1400/Math.max(im.width,im.height));
    const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-   st.img=c.toDataURL("image/jpeg",.82);st.bg="custom";note("Tap Your image again to change it.");save();render();
+   st.img=c.toDataURL("image/jpeg",.82);st.bg="custom";note("Saved.");save();render();
   };im.src=rd.result};
  rd.readAsDataURL(f);
 };
@@ -131,12 +123,4 @@ $("#af").onsubmit=e=>{
 };
 document.querySelectorAll("#an,#au").forEach(i=>i.addEventListener("focus",()=>setTimeout(()=>i.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 
-/* reset: two taps */
-let rt=null;
-$("#reset").onclick=e=>{
- const b=e.currentTarget;
- if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent="Tap again";rt=setTimeout(()=>{b.classList.remove("warn");b.textContent="Reset"},3000);return}
- clearTimeout(rt);b.classList.remove("warn");b.textContent="Reset";
- st={bg:"default",links:clone(DEF_LINKS),img:null};note("");save();render();
-};
 render();

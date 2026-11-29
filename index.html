@@ -22,19 +22,12 @@
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="ttl">
   <header id="hd">
     <i class="grip"></i>
-    <div class="bar">
-      <h2 id="ttl">Customize</h2>
-      <button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
+    <h2 id="ttl">Customize</h2>
   </header>
 
   <div class="body">
     <h3>Background</h3>
-    <div class="bgs" role="radiogroup" aria-label="Background">
-      <button class="opt" id="o-def" role="radio"><span class="thumb" id="t-def"></span><span class="lbl">Default</span></button>
-      <button class="opt" id="o-img" role="radio"><span class="thumb" id="t-img"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lbl">Your image</span></button>
-      <button class="opt" id="o-blk" role="radio"><span class="thumb blk"></span><span class="lbl">Black</span></button>
-    </div>
+    <button class="btn" id="pick" type="button">Choose image</button>
     <p class="hint" id="bgnote" aria-live="polite"></p>
     <input id="file" type="file" accept="image/*" hidden>
 
@@ -49,11 +42,6 @@
       <button class="btn primary" type="submit">Add shortcut</button>
     </form>
   </div>
-
-  <footer>
-    <button class="btn ghost" id="reset" type="button">Reset</button>
-    <button class="btn primary" id="done" type="button">Done</button>
-  </footer>
 </div>
 
 <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
