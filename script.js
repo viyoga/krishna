@@ -39,7 +39,43 @@ function pickWall(){
  const p=WALLS.concat(st.custom);
  return p[Math.floor(Math.random()*p.length)]||WALLS[0];
 }
-function setBg(){$("#bg").style.backgroundImage='url("'+cur+'")'}
+const bgLayers=[...document.querySelectorAll("#bg .bg-layer")];
+const FX=["fade","fx-zoom","fx-zoomout","fx-left","fx-right","fx-up","fx-down"];
+let bgTop=-1,shown="",bgInit=false,bgSeq=0,lastFx=-1;
+
+function pickFx(){
+ let i;
+ do{i=Math.floor(Math.random()*FX.length)}while(FX.length>1&&i===lastFx);
+ lastFx=i;return FX[i];
+}
+function startBg(el,src,fx){
+ el.className="bg-layer "+fx;
+ el.style.transition="none";
+ el.style.opacity="0";
+ el.style.zIndex="1";
+ el.style.backgroundImage='url("'+src+'")';
+ void el.offsetWidth;
+ el.style.transition="";
+ if(bgTop>=0)bgLayers[bgTop].style.zIndex="1";
+ el.style.zIndex="2";
+ el.classList.add("show");
+ el.style.opacity="1";
+ bgTop=bgLayers.indexOf(el);
+}
+function setBg(src){
+ if(!src)src=cur;
+ if(bgInit&&src===shown)return;
+ cur=src;shown=src;bgInit=true;
+ const idx=bgTop<0?0:1-bgTop;
+ const el=bgLayers[idx],fx=pickFx(),seq=++bgSeq;
+ let done=false;
+ const go=()=>{if(done||seq!==bgSeq)return;done=true;startBg(el,src,fx)};
+ const img=new Image();
+ const ready=()=>{if(typeof img.decode==="function")img.decode().then(go,go);else go()};
+ img.onload=ready;img.onerror=ready;
+ img.src=src;
+ if(img.complete)ready();
+}
 function markWalls(){$("#walls").querySelectorAll(".wall").forEach(b=>b.classList.toggle("on",b.dataset.src===cur))}
 function wallHTML(src,thumb,on,idx){
  const img='<img src="'+esc(thumb)+'" alt="" loading="lazy">';

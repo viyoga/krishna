@@ -11,8 +11,16 @@ button{cursor:pointer}
 
 /* page */
 #app{position:relative;height:100vh;overflow:hidden;background:var(--bg)}
-#bg{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;transition:background .3s}
-#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.35))}
+#bg{position:absolute;inset:0;overflow:hidden;background:var(--bg);transform:translateZ(0)}
+#bg .bg-layer{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;opacity:0;transform:translateZ(0);backface-visibility:hidden;will-change:opacity,transform;transition:opacity .6s ease,transform .9s cubic-bezier(.22,.68,.2,1);pointer-events:none}
+#bg .bg-layer.show{opacity:1;transform:none!important}
+#bg .fx-zoom{transform:scale(1.08)}
+#bg .fx-zoomout{transform:scale(.92)}
+#bg .fx-left{transform:translate3d(6%,0,0)}
+#bg .fx-right{transform:translate3d(-6%,0,0)}
+#bg .fx-up{transform:translate3d(0,5%,0)}
+#bg .fx-down{transform:translate3d(0,-5%,0)}
+#bg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent 40%,rgba(0,0,0,.35))}
 main{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14vh 14px 0;padding-top:calc(14vh + env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px);max-width:460px;margin:0 auto}
 #sf{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--glass);transform:translateZ(0);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #sf span{color:var(--muted);font-size:18px}
@@ -31,12 +39,12 @@ main{position:absolute;inset:0;display:flex;flex-direction:column;justify-conten
 #sheet{position:fixed;z-index:11;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:75vh;max-height:75dvh;display:flex;flex-direction:column;background:var(--sheet-glass);backdrop-filter:blur(34px) saturate(150%) brightness(.82);-webkit-backdrop-filter:blur(34px) saturate(150%) brightness(.82);box-shadow:0 -1px 0 var(--line);transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;padding-bottom:var(--vvb,0px)}
 body.open #scrim{opacity:1;pointer-events:auto}
 body.open #sheet{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
-#hd{padding:10px 20px 0;touch-action:none}
+#hd{padding:10px 20px 16px;touch-action:none}
 .grip{display:block;width:36px;height:4px;margin:0 auto 10px;background:var(--line)}
 h2{margin:0;font-size:18px;font-weight:700;color:var(--ink)}
-.body{flex:1;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:4px 20px calc(100px + env(safe-area-inset-bottom,0px))}
+.body{flex:1;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px calc(110px + env(safe-area-inset-bottom,0px))}
 h3{margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-h3:first-child{margin-top:14px}
+h3:first-child{margin-top:6px}
 .hint{margin:10px 0 0;font-size:13px;color:var(--muted);min-height:1em}
 /* wallpaper picker */
 .walls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px}
