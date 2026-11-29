@@ -1,5 +1,6 @@
 const DEFAULT_BG="bg.jpg";
 const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
+const ACCENTS=(window.PALETTE&&window.PALETTE.accents&&window.PALETTE.accents.length)?window.PALETTE.accents:COLORS;
 const DEF_LINKS=[
  {n:"viyoga",u:"https://viyoga.pages.dev",c:COLORS[0],i:"v",img:"icons/viyoga.svg"},
  {n:"FMHY",u:"https://fmhy.net",c:COLORS[1],i:"fm",img:"icons/fmhy.svg"},
@@ -41,9 +42,9 @@ function render(){
  const img=st.bg==="custom"?st.img:DEFAULT_BG;
  $("#bg").style.backgroundImage='url("'+img+'")';
  $("#pick").textContent=st.img?"Change image":"Choose image";
- $("#tiles").innerHTML=st.links.map(l=>'<a href="'+esc(l.u)+'" style="--c:'+l.c+'" aria-label="'+esc(l.n)+'">'+iconHTML(l)+'</a>').join("");
+ $("#tiles").innerHTML=st.links.map((l,k)=>'<a href="'+esc(l.u)+'" style="--c:'+ACCENTS[k%ACCENTS.length]+'" aria-label="'+esc(l.n)+'">'+iconHTML(l)+'</a>').join("");
  $("#list").innerHTML=st.links.length?st.links.map((l,k)=>
-  '<div class="item" style="--c:'+l.c+'"><span class="mini">'+iconHTML(l)+'</span><span class="txt"><b>'+esc(l.n)+'</b><small>'+esc(host(l.u))+'</small></span><button class="icon" data-k="'+k+'" aria-label="Remove '+esc(l.n)+'">'+TRASH+'</button></div>').join("")
+  '<div class="item" style="--c:'+ACCENTS[k%ACCENTS.length]+'"><span class="mini">'+iconHTML(l)+'</span><span class="txt"><b>'+esc(l.n)+'</b><small>'+esc(host(l.u))+'</small></span><button class="icon" data-k="'+k+'" aria-label="Remove '+esc(l.n)+'">'+TRASH+'</button></div>').join("")
   :'<p class="empty">No shortcuts yet. Add one below.</p>';
 }
 
@@ -73,11 +74,15 @@ function setOpen(o){
 $("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
-/* double-press the top-right corner */
+/* double-press any of the four corners */
 let cornerTap=0;
+function inCorner(x,y){
+ const t=84,w=innerWidth,h=innerHeight;
+ return (x<t||x>w-t)&&(y<t||y>h-t);
+}
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
- if(e.clientX<innerWidth-84||e.clientY>84)return;
+ if(!inCorner(e.clientX,e.clientY))return;
  const now=Date.now();
  if(now-cornerTap<400){cornerTap=0;setOpen(true)}
  else cornerTap=now;
@@ -126,7 +131,7 @@ $("#af").onsubmit=e=>{
  const n=$("#an").value.trim(),v=$("#au").value.trim();
  if(!n){err("Give it a name.");$("#an").focus();return}
  let u;try{u=new URL(url(v));if(!u.hostname.includes("."))throw 0}catch(x){err("Enter a valid address, like reddit.com.");$("#au").focus();return}
- st.links.push({n,u:u.href,c:COLORS[st.links.length%COLORS.length]});
+ st.links.push({n,u:u.href,c:ACCENTS[st.links.length%ACCENTS.length]});
  e.target.reset();err("");save();render();
  $("#list").lastElementChild?.scrollIntoView({block:"nearest",behavior:"smooth"});
 };
