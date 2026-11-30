@@ -58,7 +58,7 @@ h3:first-child{margin-top:6px}
 
 /* shortcut list */
 .item{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
-.mini{flex:none;width:40px;height:40px;display:grid;place-items:center;border-top:3px solid var(--c);background:var(--raised);font-weight:700;font-size:15px}
+.mini{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-top:3px solid var(--c);background:var(--tile-glass);font-weight:700;font-size:15px}
 .mini img{width:18px;height:18px;object-fit:contain;display:block}
 .mini .ltr{display:none;font-size:15px;font-weight:700}
 .mini .ltr.on{display:grid}
@@ -74,11 +74,11 @@ h3:first-child{margin-top:6px}
 /* add form */
 .add{display:grid;gap:14px;margin-top:4px}
 .field{display:grid;gap:6px;font-size:13px;color:var(--muted)}
-.field input{height:48px;padding:0 14px;border:1px solid var(--line);background:var(--raised);font-size:16px;color:var(--ink);outline:0}
+.field input{height:48px;padding:0 14px;border:1px solid var(--line);background:var(--glass);font-size:16px;color:var(--ink);outline:0}
 .field input:focus{border-color:var(--ink)}
 .err{margin:-4px 0 0;min-height:1em;font-size:13px;color:var(--danger)}
-.btn{width:100%;height:48px;padding:0 18px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-weight:600;font-size:15px}
-.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn{width:100%;height:48px;padding:0 18px;border:1px solid var(--line);background:var(--tile-glass);color:var(--ink);font-weight:600;font-size:15px}
+.btn.primary{background:var(--glass);border-color:var(--line);color:var(--on-primary)}
 .btn.primary:active{opacity:.85}
 
 /* toast */
