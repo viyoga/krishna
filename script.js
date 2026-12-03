@@ -1,4 +1,4 @@
-const WALLS=["walls/1.jpg","walls/2.jpg","walls/3.jpg","walls/4.jpg","walls/5.jpg"];
+const WALLS=window.__WALLS||["walls/1.jpg","walls/2.jpg","walls/3.jpg","walls/4.jpg","walls/5.jpg"];
 const THUMBS=["walls/t1.jpg","walls/t2.jpg","walls/t3.jpg","walls/t4.jpg","walls/t5.jpg"];
 const COLORS=["#2f6fd6","#e0483e","#2fae4e","#f0832a","#b04adf","#d6b02f"];
 const DEF_LINKS=[
@@ -36,6 +36,7 @@ function saveImgs(){
 }
 function note(t){$("#bgnote").textContent=t}
 function pickWall(){
+ if(window.__wallSrc){const s=window.__wallSrc;window.__wallSrc=null;return s}
  const p=WALLS.concat(st.custom);
  return p[Math.floor(Math.random()*p.length)]||WALLS[0];
 }
@@ -48,14 +49,14 @@ function pickFx(){
  do{i=Math.floor(Math.random()*FX.length)}while(FX.length>1&&i===lastFx);
  lastFx=i;return FX[i];
 }
-function startBg(el,src,fx){
+function startBg(el,src,fx,first){
  el.className="bg-layer "+fx;
  el.style.transition="none";
  el.style.opacity="0";
  el.style.zIndex="1";
  el.style.backgroundImage='url("'+src+'")';
  void el.offsetWidth;
- el.style.transition="";
+ el.style.transition=first?"opacity .38s ease,transform .55s cubic-bezier(.22,.68,.2,1)":"";
  if(bgTop>=0)bgLayers[bgTop].style.zIndex="1";
  el.style.zIndex="2";
  el.classList.add("show");
@@ -65,11 +66,12 @@ function startBg(el,src,fx){
 function setBg(src){
  if(!src)src=cur;
  if(bgInit&&src===shown)return;
+ const first=!bgInit;
  cur=src;shown=src;bgInit=true;
  const idx=bgTop<0?0:1-bgTop;
  const el=bgLayers[idx],fx=pickFx(),seq=++bgSeq;
  let done=false;
- const go=()=>{if(done||seq!==bgSeq)return;done=true;startBg(el,src,fx)};
+ const go=()=>{if(done||seq!==bgSeq)return;done=true;startBg(el,src,fx,first)};
  const img=new Image();
  const ready=()=>{if(typeof img.decode==="function")img.decode().then(go,go);else go()};
  img.onload=ready;img.onerror=ready;
@@ -124,6 +126,7 @@ syncVV();
 const sheet=$("#sheet");
 let openedAt=0;
 function setOpen(o){
+ if(o)renderWalls();
  document.body.classList.toggle("open",o);
  if(o)openedAt=Date.now();else hideToast();
 }
@@ -205,5 +208,4 @@ $("#af").onsubmit=e=>{
 document.querySelectorAll("#an,#au").forEach(i=>i.addEventListener("focus",()=>setTimeout(()=>i.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 
 cur=pickWall();
-renderWalls();
 render();

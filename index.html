@@ -7,6 +7,25 @@
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
 <title>Startpage</title>
+<script>
+(function(){
+ try{
+  var walls=["walls/1.jpg","walls/2.jpg","walls/3.jpg","walls/4.jpg","walls/5.jpg"];
+  window.__WALLS=walls;
+  var custom=[];
+  try{var a=JSON.parse(localStorage.getItem("sp_imgs")||"[]");if(Array.isArray(a))custom=a.filter(function(x){return typeof x==="string"&&x})}catch(e){}
+  try{var l=localStorage.getItem("sp_img");if(l&&custom.indexOf(l)<0)custom.push(l)}catch(e){}
+  var pool=walls.concat(custom);
+  var src=pool[Math.floor(Math.random()*pool.length)]||walls[0];
+  window.__wallSrc=src;
+  if(src.slice(0,5)!=="data:"){
+   var link=document.createElement("link");
+   link.rel="preload";link.as="image";link.href=src;link.fetchPriority="high";
+   document.head.appendChild(link);
+  }
+ }catch(e){}
+})();
+</script>
 <link rel="preload" href="fonts/IosevkaNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IosevkaNerdFontMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
