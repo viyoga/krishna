@@ -11,7 +11,7 @@ button{cursor:pointer}
 
 /* page */
 #app{position:relative;height:100vh;overflow:hidden;background:var(--bg)}
-#bg{position:absolute;inset:0;overflow:hidden;background:var(--bg);transform:translateZ(0)}
+#bg{position:absolute;inset:0;overflow:hidden;background-color:var(--bg);background-image:var(--wall,none);background-position:center;background-size:cover;background-repeat:no-repeat;transform:translateZ(0)}
 #bg .bg-layer{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;opacity:0;transform:translateZ(0);backface-visibility:hidden;will-change:opacity,transform;transition:opacity .6s ease,transform .9s cubic-bezier(.22,.68,.2,1);pointer-events:none}
 #bg .bg-layer.show{opacity:1;transform:none!important}
 #bg .fx-zoom{transform:scale(1.08)}

@@ -38,6 +38,9 @@ step, no framework, no account, and no analytics.
   are handled.
 - **Tiny and dependency-free.** Vanilla HTML, CSS, and JavaScript. No framework,
   no package manager, and no build step.
+- **Instant repeat launches.** A small service worker caches wallpapers, fonts,
+  and icons after the first request. The app itself stays network-first, so
+  updates still land on the next load.
 
 ## A closer look
 
@@ -91,6 +94,7 @@ Everything saves as you go. There is no save button.
 | `index.html` | Page shell, search form, tiles, and edit sheet |
 | `style.css` | Design tokens, glass surfaces, layout, and motion |
 | `script.js` | State, shortcuts, wallpaper engine, and panel behavior |
+| `sw.js` | Cache-first static assets for fast repeat launches |
 | `walls/` | Five full wallpapers and five small thumbnails |
 | `icons/` | Monochrome SVG shortcut icons |
 | `fonts/` | Self-hosted Iosevka Nerd Font Mono (regular and bold) |

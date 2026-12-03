@@ -50,16 +50,21 @@ function pickFx(){
  lastFx=i;return FX[i];
 }
 function startBg(el,src,fx,first){
- el.className="bg-layer "+fx;
+ el.className="bg-layer "+(first?"fade":fx);
  el.style.transition="none";
  el.style.opacity="0";
  el.style.zIndex="1";
  el.style.backgroundImage='url("'+src+'")';
  void el.offsetWidth;
- el.style.transition=first?"opacity .38s ease,transform .55s cubic-bezier(.22,.68,.2,1)":"";
  if(bgTop>=0)bgLayers[bgTop].style.zIndex="1";
  el.style.zIndex="2";
  el.classList.add("show");
+ if(first){
+  el.style.opacity="1";
+  bgTop=bgLayers.indexOf(el);
+  return;
+ }
+ el.style.transition="";
  el.style.opacity="1";
  bgTop=bgLayers.indexOf(el);
 }
@@ -209,3 +214,4 @@ document.querySelectorAll("#an,#au").forEach(i=>i.addEventListener("focus",()=>s
 
 cur=pickWall();
 render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

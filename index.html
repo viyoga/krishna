@@ -18,6 +18,7 @@
   var pool=walls.concat(custom);
   var src=pool[Math.floor(Math.random()*pool.length)]||walls[0];
   window.__wallSrc=src;
+  document.documentElement.style.setProperty("--wall",'url("'+src+'")');
   if(src.slice(0,5)!=="data:"){
    var link=document.createElement("link");
    link.rel="preload";link.as="image";link.href=src;link.fetchPriority="high";
