@@ -139,24 +139,23 @@ $("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
 /* triple-tap anywhere */
-let taps=[],leafLastTap=0;
+let taps=[],cornerTaps=[];
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
+ if(e.clientX<64&&(e.clientY<96||e.clientY>innerHeight-96)){
+  const cn=Date.now();
+  cornerTaps=cornerTaps.filter(t=>cn-t<900);cornerTaps.push(cn);
+  if(cornerTaps.length>=3){cornerTaps=[];taps=[];location.href="https://viyogam.pages.dev/"}
+  return;
+ }
  /* viyoga tile: tap opens it natively. Never counts toward the editor. */
  const fa=e.target.closest&&e.target.closest("a");
  if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||""))return;
- if(e.target.closest&&e.target.closest(".leafmark"))return;
  const now=Date.now();
  taps=taps.filter(t=>now-t<600);
  taps.push(now);
  if(taps.length>=3){taps=[];setOpen(true)}
 },{passive:true});
-const leafEl=document.querySelector(".leafmark");
-if(leafEl)leafEl.addEventListener("pointerdown",()=>{
- const now=Date.now();
- if(now-leafLastTap<450){leafLastTap=0;location.href="https://viyogam.pages.dev/"}
- leafLastTap=now;
-});
 
 /* swipe down on the header to dismiss */
 let y0=null,dy=0;
