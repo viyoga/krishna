@@ -142,6 +142,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.cont
 let taps=[];
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
+ /* first shortcut: presses always open the site, never the editor */
+ const fa=e.target.closest&&e.target.closest("a");
+ if(fa&&fa===document.querySelector("#tiles a"))return;
  const now=Date.now();
  taps=taps.filter(t=>now-t<600);
  taps.push(now);
