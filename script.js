@@ -139,32 +139,24 @@ $("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
 /* triple-tap anywhere */
-let taps=[],swipeStart=null,suppressClick=false;
+let taps=[],leafLastTap=0;
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
- /* viyoga tile: tap opens it natively; swipe right across it opens
-    viyogam (handled below). Never counts toward the editor gesture. */
+ /* viyoga tile: tap opens it natively. Never counts toward the editor. */
  const fa=e.target.closest&&e.target.closest("a");
- if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||"")){swipeStart={x:e.clientX,y:e.clientY};return}
+ if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||""))return;
+ if(e.target.closest&&e.target.closest(".leafmark"))return;
  const now=Date.now();
  taps=taps.filter(t=>now-t<600);
  taps.push(now);
  if(taps.length>=3){taps=[];setOpen(true)}
 },{passive:true});
-addEventListener("pointermove",e=>{
- if(!swipeStart)return;
- if(Math.abs(e.clientX-swipeStart.x)>10)e.preventDefault();
-},{passive:false});
-addEventListener("pointerup",e=>{
- if(!swipeStart)return;
- const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;
- if(dx>=48&&Math.abs(dy)<=40){suppressClick=true;location.href="https://viyogam.pages.dev/"}
-},{passive:true});
-addEventListener("click",e=>{
- if(!suppressClick)return;suppressClick=false;
- const fa=e.target.closest&&e.target.closest("a");
- if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||"")){e.preventDefault();e.stopPropagation()}
-},true);
+const leafEl=document.querySelector(".leafmark");
+if(leafEl)leafEl.addEventListener("pointerdown",()=>{
+ const now=Date.now();
+ if(now-leafLastTap<450){leafLastTap=0;location.href="https://viyogam.pages.dev/"}
+ leafLastTap=now;
+});
 
 /* swipe down on the header to dismiss */
 let y0=null,dy=0;
