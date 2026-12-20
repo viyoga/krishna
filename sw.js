@@ -1,5 +1,5 @@
 const PREFIX = "krishna-";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v3";
 const STATIC = /\.(?:jpg|jpeg|png|webp|woff2|svg|ico)$/i;
 
 self.addEventListener("install", () => self.skipWaiting());

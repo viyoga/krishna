@@ -139,12 +139,19 @@ $("#scrim").onclick=()=>{if(Date.now()-openedAt<500)return;setOpen(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("open"))setOpen(false)});
 
 /* triple-tap anywhere */
-let taps=[];
+let taps=[],tileTaps=[];
 addEventListener("pointerdown",e=>{
  if(document.body.classList.contains("open"))return;
- /* viyoga/viyogam tile: presses always open the site, never the editor */
+ /* viyoga/viyogam tile: single press opens it natively; third press
+    within 1.2s navigates explicitly (some Android browsers swallow
+    the tap sequence before the click fires). Never opens the editor. */
  const fa=e.target.closest&&e.target.closest("a");
- if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||""))return;
+ if(fa&&/viyoga(m)?\.pages\.dev/.test(fa.href||"")){
+  const tn=Date.now();
+  tileTaps=tileTaps.filter(t=>tn-t<1200);tileTaps.push(tn);
+  if(tileTaps.length>=3){tileTaps=[];taps=[];location.href=fa.href}
+  return;
+ }
  const now=Date.now();
  taps=taps.filter(t=>now-t<600);
  taps.push(now);
